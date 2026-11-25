@@ -35,6 +35,10 @@ import os
 import sys
 
 
+# 表单标签默认取 JSON key；个别 key 用更可读的显示名时在这里覆盖
+FORM_LABELS = {"dat": "data"}
+
+
 def fail(message):
     print("错误: " + message, file=sys.stderr)
     sys.exit(1)
@@ -126,78 +130,77 @@ def generate(schema, default_data):
     columns = schema["columns"]
     numeric = schema["numeric"]
 
-    # --- 头部说明 ---
-    a("// 本文件由 gen_table.py 根据 JSON 结构自动生成，可直接手工修改。\n")
-    a("// 固定部分已用【固定·可注释】标出；不需要抬头/页眉页脚/接下页时，\n")
-    a("// 按各处说明把对应的行改成行注释（Typst 注释为 //）即可。\n\n")
-
     # --- 导入 ---
     imports = ["company-header", "page-count", "report-init", "table-count", "table-mark"]
     # 无小计时才做小数点对齐：有小计的明细是嵌套表格，会让对齐错乱
     align_numbers = any(numeric) and not schema["has_subtotal"]
     if align_numbers:
         imports.append("format-table")
-    a("// 【固定·可注释】按需删去不用的导入（接下页要 table-count / table-mark）\n")
     a('#import "/lib.typ": %s\n\n' % ", ".join(imports))
 
     # --- 页面 ---
-    a("// 【固定·可注释】页面：公司抬头 + 页眉页脚 + 横向\n")
-    a("// 不需要抬头/页码时，注释掉下面 #show 与 #set page 两行\n")
-    if schema["has_form"]:
-        a("// 表单值末尾拼一个空 box，避免值被当作数字解析；\n")
-        a("// 并保留单元格的 colspan（否则表格头排版会散）\n")
-        a("#let form-val(v) = [#v#box[]]\n\n")
+    a("// ============ 页面 ============\n")
     a("#show: report-init\n")
-    a("#set page(\n  header: company-header(),\n  footer: page-count(),\n  flipped: true,\n)\n\n")
+    a("#set page(\n")
+    a("  header: company-header(), // 固定公司抬头\n")
+    a("  footer: page-count(), // 固定页脚页码\n")
+    a("  flipped: true, // 固定横向\n")
+    a(")\n\n")
+
+    # --- 列宽 ---
+    a("// ============ 列宽 ============\n")
+    a("// 有几列写几列；单独调某列宽度只改这里对应的一项\n")
+    a("// 增删列时，同步修改 title / subtotal / total / detail-row 中对应的单元格；\n")
+    a("// 表单用独立 grid 排版，不受这里的 fr 值影响，无需同步\n")
+    a("#let widths = (")
+    a(", ".join("1fr" for _ in columns))
+    a(")\n\n")
 
     # --- 垂直对齐 ---
-    a("// ===== 【可配置】垂直对齐：所有单元格统一 horizon（基线对齐） =====\n")
-    a("// 某列换成多行时，其余单元格处在行的垂直中部，不会全挤在行顶；\n")
-    a("// 想改成贴顶 / 贴底，把下面所有 + horizon 换成 + top / + bottom\n\n")
+    a("// ============ 垂直对齐 ============\n")
+    a("// 各处单元格统一用 horizon（基线对齐）：同一行的内容落在同一条基线上，\n")
+    a("// 某列换成多行时，其余单元格自动处在行的垂直中部，不会全挤在行顶、行底留一大块空白。\n")
+    a("// 想改成贴顶 / 贴底，把下面所有 + horizon 换成 + top / + bottom 即可\n\n")
 
     # --- 小数点对齐（仅无小计时） ---
     if align_numbers:
-        a("// ===== 数字列小数点对齐（仅无小计时；有小计的明细为嵌套表格，不做）=====\n")
-        a("// 纯对齐：不加千分位、不做舍入，数字按原值显示\n")
+        a("// ============ 数字对齐 ============\n")
         a("#let num-align = (math: false, group: (threshold: 999))\n")
         a("#show table: format-table(\n")
         a("  " + ", ".join("num-align" if n else "none" for n in numeric) + ",\n")
         a(")\n\n")
 
-    # --- 列宽 ---
-    a("// ===== 【可配置】表格列宽：有几列写几列，逐列调整 =====\n")
-    a("#let widths = (")
-    a(", ".join("1fr" for _ in columns))
-    a(")\n\n")
-
     # --- 表单 ---
     if schema["has_form"]:
         ncols = len(columns)
-        # 每组至少占 2 列（标签 1 + 值 1）；每行最多 3 组，列少时自动减少组数
+        # 每组占一个 (auto, 1fr) 列对；每行最多 3 组，列少时自动减少组数
         groups_per_row = min(3, max(1, ncols // 2))
-        per_group = max(2, ncols // groups_per_row)
-        value_span = per_group - 1
-        trailing = ncols - groups_per_row * per_group
         fields = schema["form_fields"]
+        form_cols = ", ".join(["auto", "1fr"] * groups_per_row)
 
-        a("// ===== 表单：逐字段写出，标签右对齐、值左对齐并紧靠，整块无边框 =====\n")
+        a("// ============ 表单（key: value） ============\n")
+        a("// 所有字段放在一个整行单元格的 grid 里：colspan 只用于占满表格宽度，\n")
+        a("// grid 的 auto / 1fr 列负责标签右对齐、值左对齐，与表格 widths 的 fr 值无关。\n")
+        a("// columns 里每对 (auto, 1fr) 是一组，字段多时自动换行。\n")
+        a("// 标签末尾用 #h() 显式留白——markup 中行尾的空格会被 Typst 吞掉。\n")
+        a("// 增删字段：按“标签 + 值”两行增删即可，列数无需改动。\n\n")
         a("#let form(data) = table.header(\n  level: 1,\n")
-        for start in range(0, len(fields), groups_per_row):
-            chunk = fields[start:start + groups_per_row]
-            for key in chunk:
-                a('  table.cell(text(%s), align: right + horizon, inset: (right: 2pt), stroke: none),\n' % tq(key + "："))
-                a('  table.cell(form-val(data.%s), colspan: %d, align: left + horizon, inset: (left: 2pt), stroke: none),\n' % (key, value_span))
-            # 不足一组时补空占位，保证每行都是整列数
-            for _ in range(groups_per_row - len(chunk)):
-                a("  table.cell([], stroke: none),\n")
-                a("  table.cell([], colspan: %d, stroke: none),\n" % value_span)
-            # 列数除不尽时，每行末尾补足剩余列
-            if trailing > 0:
-                a("  table.cell([], colspan: %d, stroke: none),\n" % trailing)
+        a("  table.cell(\n")
+        a("    grid(\n")
+        a("      columns: (%s),\n" % form_cols)
+        a("      inset: (x: 0em, y: 0.5em),\n")
+        for key in fields:
+            a("      grid.cell([%s :#h(0.25em)], align: right),\n" % FORM_LABELS.get(key, key))
+            a("      [#data.%s],\n" % key)
+        a("    ),\n")
+        a("    colspan: widths.len(),\n")
+        a("    stroke: none,\n")
+        a("  ),\n")
         a(")\n\n")
 
     # --- 表头 ---
-    a("// ===== 表头：逐列写出，单独改某列表头样式直接改对应单元格 =====\n")
+    a("// ============ 表头 ============\n")
+    a("// 逐列写出；改表头文字或单独加样式，直接改对应单元格\n")
     a("#let title() = table.header(\n  level: 2,\n")
     for col in schema["columns"]:
         a("  table.cell(text(%s), align: left + horizon),\n" % tq(col))
@@ -206,70 +209,79 @@ def generate(schema, default_data):
     # --- 小计 ---
     if schema["has_subtotal"]:
         first = columns[0]
-        a("// ===== 小计：首列“名称 小计”，其余逐列写出；不画竖线，只画横线 =====\n")
+        a("// ============ 小计 ============\n")
+        a("// 首列“名称 小计”，其余逐列写出；对齐方式由 gen_table.py 按 JSON 值类型决定\n")
+        a("// 不画任何竖线；横线为 1pt\n")
         a("#let subtotal(rows) = {\n")
-        a("  rows.map(row => (\n")
-        a("    table.cell([#row.%s 小计], align: left + horizon, inset: (bottom: 5pt + 0.2em), stroke: (top: 1pt, bottom: 1pt, left: none, right: none)),\n" % first)
-        rest = columns[1:]
-        stroke = "(top: 1pt, bottom: 1pt, left: none, right: none)"
-        for col, is_num in zip(rest, numeric[1:]):
-            val = "[#row.%s]" % col
-            a("    table.cell(%s, align: %s + horizon, inset: (bottom: 5pt + 0.2em), stroke: %s),\n" % (val, "right" if is_num else "left", stroke))
-        a("  )).flatten()\n")
-        a("}\n\n")
+        a("  rows\n    .map(row => (\n")
+        a("      table.cell(\n        [#row.%s 小计],\n" % first)
+        a("        align: left + horizon,\n")
+        a("        inset: (bottom: 5pt + 0.2em),\n")
+        a("        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),\n      ),\n")
+        for col, is_num in zip(columns[1:], numeric[1:]):
+            a("      table.cell(\n        [#row.%s],\n" % col)
+            a("        align: %s + horizon,\n" % ("right" if is_num else "left"))
+            a("        inset: (bottom: 5pt + 0.2em),\n")
+            a("        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),\n      ),\n")
+        a("    ))\n    .flatten()\n}\n\n")
 
     # --- 合计 ---
     if schema["has_total"]:
         first = columns[0]
-        a("// ===== 合计：首列“合计”，其余逐列写出，整行加粗；竖线同小计，不画 =====\n")
+        a("// ============ 合计 ============\n")
+        a("// 首列“合计”，其余逐列写出，整行加粗；竖线同小计，不画\n")
         a("#let total(rows) = {\n")
-        a("  rows.map(row => (\n")
-        a("    table.cell(strong([#row.%s 合计]), align: left + horizon, stroke: (top: 1pt, bottom: 1pt, left: none, right: none)),\n" % first)
-        rest = columns[1:]
-        stroke = "(top: 1pt, bottom: 1pt, left: none, right: none)"
-        for col, is_num in zip(rest, numeric[1:]):
-            val = "[#row.%s]" % col
-            a("    table.cell(%s, align: %s + horizon, stroke: %s),\n" % (val, "right" if is_num else "left", stroke))
-        a("  )).flatten()\n")
-        a("}\n\n")
+        a("  rows\n    .map(row => (\n")
+        a("      table.cell(strong([#row.%s 合计]), align: left + horizon, stroke: (\n" % first)
+        a("        top: 1pt,\n        bottom: 1pt,\n        left: none,\n        right: none,\n      )),\n")
+        for col, is_num in zip(columns[1:], numeric[1:]):
+            a("      table.cell([#row.%s], align: %s + horizon, stroke: (top: 1pt, bottom: 1pt, left: none, right: none)),\n" % (col, "right" if is_num else "left"))
+        a("    ))\n    .flatten()\n}\n\n")
 
     # --- 明细 ---
     if schema["has_detail"]:
-        a("// ===== 单行明细：逐列写出，单独改某列样式直接改对应单元格 =====\n")
+        a("// ============ 明细 ============\n")
+        a("// 单行明细：逐列写出，单独改某列样式直接改对应行\n")
         a("#let detail-row(row) = (\n")
         for col, is_num in zip(columns, numeric):
             val = "[#row.%s]" % col
             a("  table.cell(%s, align: %s + horizon),\n" % (val, "right" if is_num else "left"))
         a(")\n\n")
         if schema["has_subtotal"]:
-            a("""
-// ===== 明细：每组 data 行 + 小计；最后一行与小计绑成不可拆分块（外层只画横线） =====
+            a("""// 按组输出：data 行之后紧跟该组小计
+// 每组的最后一行明细与该组小计包进同一个不可拆分块，
+// 页尾放不下小计时，最后一行会跟着一起移到下一页，避免小计单独出现在页首
 #let detail(groups) = {
   let cells = ()
   for group in groups {
     let rows = group.data
+    // 除最后一行外的明细，正常参与分页
     if rows.len() > 1 {
       for row in rows.slice(0, rows.len() - 1) {
         cells += detail-row(row)
       }
     }
     if rows.len() == 0 {
+      // 没有明细时小计照常输出
       cells += subtotal(group.subtotal)
     } else {
-      cells += (table.cell(
-        block(
-          breakable: false,
-          table(
-            columns: widths,
-            stroke: 1pt + black,
-            ..detail-row(rows.last()),
-            ..subtotal(group.subtotal),
+      // 最后一行 + 小计：整块不可拆分；外层只画横线，竖线交给内层各行自己决定
+      cells += (
+        table.cell(
+          block(
+            breakable: false,
+            table(
+              columns: widths,
+              stroke: 1pt + black,
+              ..detail-row(rows.last()),
+              ..subtotal(group.subtotal),
+            ),
           ),
+          colspan: widths.len(),
+          inset: 0pt,
+          stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
         ),
-        colspan: widths.len(),
-        inset: 0pt,
-        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
-      ),)
+      )
     }
   }
   cells
@@ -277,13 +289,11 @@ def generate(schema, default_data):
 
 """)
         else:
-            a("""
-// ===== 明细：仅 data 行（无小计） =====
+            a("""// 按组输出全部 data 行
 #let detail(groups) = {
   let cells = ()
   for group in groups {
-    let rows = group.data
-    for row in rows {
+    for row in group.data {
       cells += detail-row(row)
     }
   }
@@ -292,10 +302,9 @@ def generate(schema, default_data):
 
 """)
 
-    # --- 接下页（固定·可注释） ---
-    a("""
-// ===== 【固定·可注释】接下页提示（本表页次，跨页时显示“接下页”） =====
-// 不需要时：注释掉本 footer 函数，以及 main 里的 table-mark(index: i) 与 footer(i)
+    # --- 表格页脚 ---
+    a("""// ============ 表格页脚 ============
+// 跨页时右下角提示“接下页（n/m）”，末页为空；不画边框
 #let footer(i) = {
   table.footer(
     repeat: true,
@@ -312,20 +321,17 @@ def generate(schema, default_data):
 """)
 
     # --- 入口 ---
+    # 表单整体是一个整行单元格（单行表头），不再按字段折成多个表格行
     # 合计行号 = 表单行数 + 表头 1 行 + 明细行数（每组最后一行与小计合并为 1 行）
-    if schema["has_form"]:
-        ncols = len(columns)
-        groups_per_row = min(3, max(1, ncols // 2))
-        form_rows = (len(schema["form_fields"]) + groups_per_row - 1) // groups_per_row
-    else:
-        form_rows = 0
+    form_rows = 1 if schema["has_form"] else 0
     detail_expr = "data.detail.map(g => g.data.len()).sum()" if schema["has_detail"] else "0"
 
-    a("// ===== 入口：按存在区块组装表格 =====\n")
+    a("// ============ 入口 ============\n")
     a("#let main(data, i) = {\n")
-    a("  // 【接下页·可注释】本表起始页标记\n")
+    a("  // 本表起始页标记：供 footer 计算本表（而非整份文档）的页数\n")
     a("  table-mark(index: i)\n\n")
     if schema["has_total"]:
+        a("  // 合计行号 = 表单 %d 行 + 表头 1 行 + 明细行数（每组最后一行与小计合并为 1 行）\n" % form_rows)
         a("  // 对合计整行加粗\n")
         a("  let total-y = %d + 1 + %s\n" % (form_rows, detail_expr))
         a("  show table.cell: it => {\n")
@@ -333,19 +339,20 @@ def generate(schema, default_data):
         a("      table.cell(strong(it.body), align: it.align, x: it.x, y: it.y, inset: it.inset, stroke: it.stroke)\n")
         a("    } else { it }\n")
         a("  }\n\n")
-    a("  table(\n    columns: widths,\n    stroke: 1pt + black,\n")
+    a("  table(\n    columns: widths,\n")
+    a("    // 所有边框统一为 1pt 黑色\n    stroke: 1pt + black,\n")
     if schema["has_form"]:
-        a("    // 表单\n    form(data.form),\n")
+        a("    // 表单（无字段时整段省略，避免出现空表头行）\n    form(data.form),\n")
     a("    // 表头\n    title(),\n")
     if schema["has_detail"]:
         a("    // 明细 + 小计\n    ..detail(data.detail),\n")
     if schema["has_total"]:
         a("    // 合计\n    ..total(data.total),\n")
-    a("    // 【接下页·可注释】跨页提示\n    footer(i),\n")
+    a("    // 页脚：本表页次 / 接下页\n    footer(i),\n")
     a("  )\n}\n\n")
 
     # --- 数据源 ---
-    a("// ===== 数据源：默认值为项目根相对路径；编译时可用 --input data=xxx.json 覆盖 =====\n")
+    a("// ============ 数据源 ============\n")
     a('#let data_source = sys.inputs.at("data", default: %s)\n' % tq(default_data))
     a("#let data = json(data_source)\n")
     a("#data.enumerate().map(((i, doc)) => main(doc, i)).join(pagebreak())\n")
