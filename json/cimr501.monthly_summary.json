@@ -1,0 +1,52 @@
+{
+    "period": "10月-2026",
+    "rate": 6.7351,
+    "rateisdown": true,
+    "inbound": {
+        "fpc": 5311.95,
+        "smt": 1682.42,
+        "comp": 1593,
+        "forecast": 8122.82
+    },
+    "sale": {
+        "fpc": 5612.32,
+        "smt": 1581.53,
+        "comp": 1446.05,
+        "discount": 28.44
+    },
+    "resale": 17.42,
+    "sample": {
+        "fpc": 352.65,
+        "smt": 38.38,
+        "comp": 26.62,
+        "discount": 0.51
+    },
+    "unreceipted_first": {
+        "period": "Sep.",
+        "fpc": 247.71,
+        "smt": 34.82,
+        "comp": 36.36,
+        "sample": 47.6
+    },
+    "unreceipted_second": {
+        "period": "Oct.",
+        "fpc": 95.37,
+        "smt": 14.15,
+        "comp": 12.54,
+        "sample": 10.67
+    },
+    "account_due": {
+        "fpc": 6117.31,
+        "smt": 1640.58,
+        "comp": 1496.58,
+        "discount": 28.95,
+        "other": 79.84,
+        "forecast": 8573.08
+    },
+    "stock": {
+        "normal": 3479.23,
+        "sample": 114.94,
+        "inaction": 565.22,
+        "return": 40.76
+    }
+}

@@ -1,0 +1,325 @@
+[
+    {
+        "detail": [
+            {
+                "data": [
+                    {
+                        "period": "2025年1月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年2月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年3月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年4月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年5月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年6月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年7月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年8月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年9月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年11月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年12月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    }                   
+
+                ],
+                "subtotal": [
+                    {
+                        "fg_inbound_amt": 1375530829.96,
+                        "fg_sales": 1327592097.45,
+                        "discount_amt": -16071058.78,
+                        "customer_return_amt": -20072008.53,
+                        "material_resale": 18256026.40,
+                        "sample_sales": 56142451.60,
+                        "total_sales": 1401990575.45,
+                        "actual_ar": 1406037908.44
+                    }
+                ]
+            },
+            {
+                "data": [
+                    {
+                        "period": "2025年1月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年2月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年3月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年4月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年5月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年6月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年7月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年8月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年9月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年11月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    },
+                    {
+                        "period": "2025年12月",
+                        "fg_inbound_amt": 118776366.93,
+                        "fg_sales": 108908669.36,
+                        "discount_amt": -1761735.89,
+                        "customer_return_amt": -2408152.24,
+                        "material_resale": 1508782.66,
+                        "sample_sales": 3336039.64,
+                        "total_sales": 113753491.66,
+                        "mth_unsigned": 142524.03,
+                        "fx_gain_loss": -369.91,
+                        "actual_ar": 118026180.62
+                    }
+                ],
+                "subtotal": [
+                    {
+                        "fg_inbound_amt": 1375530829.96,
+                        "fg_sales": 1327592097.45,
+                        "discount_amt": -16071058.78,
+                        "customer_return_amt": -20072008.53,
+                        "material_resale": 18256026.40,
+                        "sample_sales": 56142451.60,
+                        "total_sales": 1401990575.45,
+                        "actual_ar": 1406037908.44
+                    }
+                ]
+            }
+        ]
+    }
+]

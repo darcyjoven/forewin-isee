@@ -1,0 +1,58 @@
+[
+    {
+        "detail": [
+            {
+                "data": [
+                    {
+                        "month": "1月",
+                        "inbound": 118650588.44,
+                        "inbound_mo,": 0.3176,
+                        "fpc_amt": 81064960.15,
+                        "fpc_share": 0.683,
+                        "fpc_mom": 0.0731,
+                        "smt_amt": 81064960.15,
+                        "smt_share": 0.683,
+                        "smt_mom": 0.0731,
+                        "comp_amt": 81064960.15,
+                        "comp_share": 0.683,
+                        "comp_mom": -0.731,
+                        "single_amt": 81064960.15,
+                        "single_share": 0.683,
+                        "single_mom": 0.0731,
+                        "double_amt": 81064960.15,
+                        "double_share": 0.683,
+                        "double_mom": 0.0731,
+                        "multi_amt": 81064960.15,
+                        "multi_share": 0.683,
+                        "multi_mom": 0.0731
+                    }
+                ]
+            }
+        ],
+        "total": [
+            { 
+                    "inbound": 118650588.44,
+                    "inbound_mo,": 0.3176,
+                    "fpc_amt": 81064960.15,
+                    "fpc_share": 0.683,
+                    "fpc_mom": 0.0731,
+                    "smt_amt": 81064960.15,
+                    "smt_share": 0.683,
+                    "smt_mom": 0.0731,
+                    "comp_amt": 81064960.15,
+                    "comp_share": 0.683,
+                    "comp_mom": -0.731,
+                    "single_amt": 81064960.15,
+                    "single_share": 0.683,
+                    "single_mom": 0.0731,
+                    "double_amt": 81064960.15,
+                    "double_share": 0.683,
+                    "double_mom": 0.0731,
+                    "multi_amt": 81064960.15,
+                    "multi_share": 0.683,
+                    "multi_mom": 0.0731 
+            }
+        ],
+        "year":2026
+    }
+]

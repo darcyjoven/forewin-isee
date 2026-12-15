@@ -1,0 +1,44 @@
+[
+    {
+        "detail": [
+            {
+                "data": [
+                    {
+                        "period": "2025.01",
+                        "fpc_amt": 2162967.19,
+                        "fpc_share": 0.53,
+                        "fpc_mom": 0.53,
+                        "smt_amt": 2162967.19,
+                        "smt_share":0.53,
+                        "smt_mom": 0.53,
+                        "comp_amt": 2162967.19,
+                        "comp_share": 0.53,
+                        "comp_mom": 0.53,
+                        "discount": 0,
+                        "resale": 0,
+                        "mold": 0,
+                        "actual_ar": 0
+                    }
+                ],
+                "subtotal": [
+                    {
+                        "period": "2025",
+                        "fpc_amt": 2162967.19,
+                        "fpc_share": 0.5322,
+                        "fpc_mom": -0.53,
+                        "smt_amt": 2162967.19,
+                        "smt_share": 0.53,
+                        "smt_mom": 0.53,
+                        "comp_amt": 2162967.19,
+                        "comp_share": 0.53,
+                        "comp_mom": 0.53,
+                        "discount": 0,
+                        "resale": 0,
+                        "mold": 0,
+                        "actual_ar": 0
+                    }
+                ]
+            }
+        ]
+    }
+]

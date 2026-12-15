@@ -1,0 +1,74 @@
+[
+    {
+        "detail": [
+            {
+                "data": [
+                    {
+                        "month": "12月",
+                        "actual_ar": 118650588.44,
+                        "actual_ar_mom": 0.44,
+                        "sales_allowance": 12938192.23,
+                        "sales_allowance_mom": 0.44,
+                        "sample_sales": 1064960.15,
+                        "sample_sales_mom": 0.8115,
+                        "material_resale": 1683123.12,
+                        "material_resale_mom": 0.6812,
+                        "fg_outbound_signed": 73112312,
+                        "fg_outbound_signed_mom": 0.731,
+                        "fpc_amt": 181064960.15,
+                        "fpc_share": 0.23,
+                        "fpc_mom": -0.25,
+                        "smt_amt": 181064960.15,
+                        "smt_share": 0.23,
+                        "smt_mom": 0.25,
+                        "comp_amt": 181064960.15,
+                        "comp_share": 0.23,
+                        "comp_mom": 0.25,
+                        "single_amt": 181064960.15,
+                        "single_share": 0.23,
+                        "single_mom": 0.25,
+                        "double_amt": 181064960.15,
+                        "double_share": 0.23,
+                        "double_mom": 0.25,
+                        "multi_amt": 181064960.15,
+                        "multi_share": 0.23,
+                        "multi_mom": 0.25
+                    }
+                ]
+            }
+        ],
+        "total": [
+            {
+                "actual_ar": 118650588.44,
+                "actual_ar_mom": 0.44,
+                "sales_allowance": 12938192.23,
+                "sales_allowance_mom": -0.3176,
+                "sample_sales": 81064960.15,
+                "sample_sales_mom": 0.8115,
+                "material_resale": 683123.12,
+                "material_resale_mom": 0.6812,
+                "fg_outbound_signed": 73112312,
+                "fg_outbound_signed_mom": 0.731,
+                "fpc_amt": 81064960.15,
+                "fpc_share": 0.23,
+                "fpc_mom": 0.25,
+                "smt_amt": 81064960.15,
+                "smt_share": 0.23,
+                "smt_mom": 0.25,
+                "comp_amt": 81064960.15,
+                "comp_share": 0.23,
+                "comp_mom": 0.25,
+                "single_amt": 81064960.15,
+                "single_share": 0.23,
+                "single_mom": 0.25,
+                "double_amt": 81064960.15,
+                "double_share": 0.23,
+                "double_mom": 0.25,
+                "multi_amt": 81064960.15,
+                "multi_share": 0.23,
+                "multi_mom": 0.25
+            }
+        ],
+        "year":2026
+    }
+]
