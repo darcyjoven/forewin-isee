@@ -21,13 +21,11 @@
 // 想改成贴顶 / 贴底，把下面所有 + horizon 换成 + top / + bottom
 
 // ===== 数字列小数点对齐（仅无小计时；有小计的明细为嵌套表格，不做）=====
-// 纯对齐：不加千分位、不做舍入，数字按原值显示
-#let num-align = (math: false, group: (threshold: 999))
 #show table: format-table(
   none,
   none,
   none,
-  num-align,
+  (math: false, trim-zeros: true, round: (precision: 3, pad: false)),
   none,
   none,
   none,
@@ -50,7 +48,7 @@
 )
 
 // ===== 【可配置】表格列宽：有几列写几列，逐列调整 =====
-#let widths = (2.2cm, 1fr, 1.2fr, 2cm, 1.2cm, 1.2cm, 1.2cm, 3cm, 2.2cm)
+#let widths = (2.4cm, 1fr, 1.2fr, 2cm, 1.2cm, 1.2cm, 1.2cm, 3cm, 2.2cm)
 
 
 
