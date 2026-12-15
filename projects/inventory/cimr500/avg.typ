@@ -23,17 +23,6 @@
     ).days(),
   )
 }
-// 转为日期
-#let parse-date(value) = {
-  let parts = value.split("-")
-
-  datetime(
-    year: int(parts.at(0)),
-    month: int(parts.at(1)),
-    day: int(parts.at(2)),
-  )
-}
-
 // columns
 #let columns(days) = (
   5cm,
@@ -141,12 +130,10 @@
   )
 }
 
-#let today = sys.inputs.at("date", default: "2026-08-27")  // 日期
-#let avg_data_source = sys.inputs.at("avg", default: "avg.json")  // 数据来源
+#let today = datetime.today() - duration(days: 1)  // 昨天的日期
+#let avg_data_source = sys.inputs.at("data", default: "/json/cimr500.avg.json")  // 数据来源
 
 #let avg_data = json(avg_data_source)
-#let today = parse-date(today)
 #let days = days-in-month(today)
-
 #avg_table(avg_data, days, today)
 

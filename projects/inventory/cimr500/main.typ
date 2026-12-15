@@ -4,7 +4,7 @@
 #set page(width: 297mm, height: auto)
 #set text(size: 10pt, font: bussiness)
 #show heading: set text(font: bussiness)
-#let number(n, d) = [#num(n, digits: d, group: (separator: ","), round: (precision: 2), math: false)]
+#let number(n, d) = [#num(n, digits: d, group: (separator: ","), round: (precision: d), math: false)]
 
 // 美元汇率
 #let rate(r1, r2) = {
@@ -105,7 +105,7 @@
     [Date], [日期], [#data.date],
     [Remaining days], [剩余天数], [#data.remaining],
     table.cell(stroke: none, fill: none, colspan: 3)[],
-    [Exchange], [美金利率], [#rate(data.curr_rate, data.previous_rate)],
+    [Exchange], [美金汇率], [#rate(data.curr_rate, data.previous_rate)],
     table.cell(stroke: none, fill: none, colspan: 3)[],
 
     // 成品入库
@@ -393,6 +393,6 @@
 }
 
 
-#let data_source = sys.inputs.at("data", default: "data.0jITA.json")  // 数据来源
+#let data_source = sys.inputs.at("data", default: "/json/cimr500.1234.json")  // 数据来源
 #let data = json(data_source)
 #main(data)
