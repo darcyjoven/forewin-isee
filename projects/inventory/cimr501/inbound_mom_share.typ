@@ -61,8 +61,17 @@
 // 禁止内部换行：按单行实际宽度固定 box 宽度
 #let nowrap(body) = context box(width: measure(body).width, body)
 
+#let to-number(v) = {
+  if type(v) == "int" or type(v) == "float" {
+    v
+  } else {
+    0
+  }
+}
+
 // 百分比
 #let percent(value) = nowrap({
+  value = to-number(value)
   if value >= 0 {
     text(fill: green)[#decimal(value * 100, digits: 2)%]
   } else {
@@ -236,11 +245,12 @@
     percent(cell(row, "multi_mom")),
     align: right + horizon,
   ),
-  if islast {
-    table.cell(colspan: 12, stroke: none)[]
-  } else {
-    table.cell(colspan: 12)[]
-  },
+  // if islast {
+  //   table.cell(colspan: 12, stroke: none)[]
+  // }
+  // else {
+  //   table.cell(colspan: 12)[]
+  // },
 )
 
 // 按组输出全部 data 行
@@ -293,6 +303,7 @@
     // 明细 + 小计
     ..detail(field(data, "detail")),
     // 合计
+    table.cell(colspan: 12, stroke: none)[],
     ..total(field(data, "total")),
     // 页脚：本表页次 / 接下页
     footer(i),

@@ -235,6 +235,7 @@
             table(
               columns: widths,
               stroke: 1pt + black,
+              inset: (right: 2pt, left: 2pt, bottom: 5pt, top: 5pt),
               ..detail-row(rows.last()),
               ..subtotal(field(group, "subtotal")),
             ),

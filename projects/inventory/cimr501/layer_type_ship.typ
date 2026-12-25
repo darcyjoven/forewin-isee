@@ -13,7 +13,22 @@
 // 有几列写几列；单独调某列宽度只改这里对应的一项
 // 增删列时，同步修改 title / subtotal / total / detail-row 中对应的单元格；
 // 表单用独立 grid 排版，不受这里的 fr 值影响，无需同步
-#let widths = (0.9fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1.1fr)
+#let widths = (
+  0.8fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1fr,
+  1.2fr,
+  1fr,
+  1fr,
+  1.2fr,
+)
 
 // ============ 垂直对齐 ============
 // 各处单元格统一用 horizon（基线对齐）：同一行的内容落在同一条基线上，
@@ -194,6 +209,7 @@
             table(
               columns: widths,
               stroke: 1pt + black,
+              inset: (right: 2pt, left: 2pt, bottom: 5pt, top: 5pt),
               ..detail-row(rows.last()),
               ..subtotal(group.subtotal),
             ),
@@ -218,6 +234,7 @@
     columns: widths,
     // 所有边框统一为 1pt 黑色
     stroke: 1pt + black,
+    inset: (right: 2pt, left: 2pt, bottom: 5pt, top: 5pt),
     // 表头
     title(),
     // 明细 + 小计

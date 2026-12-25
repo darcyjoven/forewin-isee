@@ -1,4 +1,4 @@
-#import "/lib.typ": company-header, financial, num, page-count, report-init, table-count, table-mark
+#import "/lib.typ": company-header, decimal, financial, num, page-count, report-init, table-count, table-mark
 
 // ============ 页面 ============
 #show: report-init
@@ -13,7 +13,22 @@
 // 有几列写几列；单独调某列宽度只改这里对应的一项
 // 增删列时，同步修改 title / subtotal / total / detail-row 中对应的单元格；
 // 表单用独立 grid 排版，不受这里的 fr 值影响，无需同步
-#let widths = (1.4fr, 1.8fr, 1fr, 1fr, 2fr, 1fr, 1fr, 1.8fr, 1fr, 1fr, 1.8fr, 1.8fr, 1.8fr, 1.8fr)
+#let widths = (
+  1fr,
+  1.8fr,
+  1fr,
+  1fr,
+  1.8fr,
+  1fr,
+  1fr,
+  1.8fr,
+  1fr,
+  1fr,
+  1.6fr,
+  1.6fr,
+  1.6fr,
+  1.8fr,
+)
 
 // ============ 垂直对齐 ============
 // 各处单元格统一用 horizon（基线对齐）：同一行的内容落在同一条基线上，
@@ -36,15 +51,26 @@
   let v = field(row, key)
   if v == none or v == "" { none } else { v }
 }
+#let nowrap(body) = context box(width: measure(body).width, body)
 
-// 百分比
-#let percent(value) = {
-  if value >= 0 {
-    text(fill: green)[#num(value * 100)%]
+#let to-number(v) = {
+  if type(v) == "int" or type(v) == "float" {
+    v
   } else {
-    text(fill: red)[#num(value * 100)%]
+    0
   }
 }
+
+// 百分比
+#let percent(value) = nowrap({
+  set text(font: financial, 7pt)
+  value = to-number(value)
+  if value >= 0 {
+    text(fill: green)[#decimal(value * 100, digits: 2)%]
+  } else {
+    text(fill: red)[#decimal(value * 100, digits: 2)%]
+  }
+})
 
 // 包装 table.cell：值为 none 时输出空单元格；否则把原始值交给 format 加工后显示。
 // format 收到的是原始值（不是 content），可以在里面做任意运算；默认 auto 直接显示。
@@ -100,8 +126,8 @@
   rows-of(rows)
     .map(row => (
       vcell(
-        cell-label(row, "period", "小计"),
-        align: left + horizon,
+        "total",
+        align: center + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
@@ -120,7 +146,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "fpc_mom")),
+        "",
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -140,7 +166,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "smt_mom")),
+        "",
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -160,7 +186,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "comp_mom")),
+        "",
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -206,7 +232,7 @@
 #let detail-row(row) = (
   vcell(
     cell(row, "period"),
-    align: left + horizon,
+    align: center + horizon,
   ),
   vcell(
     num(cell(row, "fpc_amt")),
@@ -245,7 +271,7 @@
     align: right + horizon,
   ),
   vcell(
-    num(cell(row, "discount")),
+    nowrap(num(cell(row, "discount"))),
     align: right + horizon,
   ),
   vcell(
@@ -287,6 +313,7 @@
             table(
               columns: widths,
               stroke: 1pt + black,
+              inset: (right: 2pt, left: 2pt, bottom: 5pt, top: 5pt),
               ..detail-row(rows.last()),
               ..subtotal(field(group, "subtotal")),
             ),
@@ -311,6 +338,7 @@
     columns: widths,
     // 所有边框统一为 1pt 黑色
     stroke: 1pt + black,
+    inset: (left: 2pt, right: 2pt, bottom: 5pt, top: 5pt),
     // 表头
     title(),
     // 明细 + 小计

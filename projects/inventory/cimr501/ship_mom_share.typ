@@ -81,9 +81,18 @@
 // 禁止内部换行：按单行实际宽度固定 box 宽度
 #let nowrap(body) = context box(width: measure(body).width, body)
 
+#let to-number(v) = {
+  if type(v) == "int" or type(v) == "float" {
+    v
+  } else {
+    0
+  }
+}
+
 // 百分比
 #let percent(value) = nowrap({
   set text(size: 6pt)
+  value = to-number(value)
   if value >= 0 {
     text(fill: green)[#decimal(value * 100, digits: 2)%]
   } else {
@@ -129,7 +138,7 @@
 #let total(rows) = {
   rows-of(rows)
     .map(row => (
-      table.cell(colspan: 3, stroke: none)[],
+      table.cell(colspan: 4, stroke: none)[],
       table.cell(stroke: none)[#text(fill: red)[占比]],
       table.cell(stroke: none)[],
       table.cell(stroke: none)[#text(fill: red)[占比]],
@@ -193,11 +202,21 @@
 
       table.cell(colspan: 9, stroke: none)[],
       table.cell(colspan: 3, stroke: (left: 1pt + black, top: none, right: none, bottom: 1pt + black))[],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[？？？？],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[95.2%],
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#decimal(
+        row.fpc_amt + row.smt_amt + row.comp_amt,
+        digits: 2,
+      )],
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent(
+        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.fg_outbound_signed,
+      )],
       table.cell(colspan: 2, stroke: (left: none, top: none, right: none, bottom: 1pt + black))[],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[？？？？],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[95.2%],
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#decimal(
+        row.single_amt + row.double_amt + row.multi_amt,
+        digits: 2,
+      )],
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent(
+        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.fg_outbound_signed,
+      )],
       table.cell(stroke: (left: none, top: none, right: 1pt + black, bottom: 1pt + black))[],
     ))
     .flatten()
@@ -350,9 +369,9 @@
     percent(cell(row, "multi_mom")),
     align: right + horizon,
   ),
-  if islast { table.cell(stroke: none)[] } else {
-    table.cell(colspan: 19)[]
-  },
+  // if islast { table.cell(stroke: none)[] } else {
+  //   table.cell(colspan: 19)[]
+  // },
 )
 
 // 按组输出全部 data 行
@@ -401,7 +420,7 @@
     // 所有边框统一为 1pt 黑色
     stroke: 1pt + black,
     align: left,
-    inset: (top: 4pt, bottom: 4pt, left: 2pt, right: 2pt),
+    inset: (top: 3pt, bottom: 3pt, left: 2pt, right: 2pt),
     // 表头
     title(data.year),
     // 明细 + 小计
