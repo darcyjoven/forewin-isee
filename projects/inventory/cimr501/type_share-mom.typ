@@ -54,8 +54,10 @@
 #let nowrap(body) = context box(width: measure(body).width, body)
 
 #let to-number(v) = {
-  if type(v) == "int" or type(v) == "float" {
+  if type(v) == int or type(v) == float {
     v
+  } else if type(v) == str {
+    float(v) // 字符串转浮点数
   } else {
     0
   }
@@ -70,6 +72,12 @@
   } else {
     text(fill: red)[#decimal(value * 100, digits: 2)%]
   }
+})
+
+#let percent-noc(value) = nowrap({
+  set text(font: financial, 7pt)
+  value = to-number(value)
+  [#decimal(value * 100, digits: 2)%]
 })
 
 // 包装 table.cell：值为 none 时输出空单元格；否则把原始值交给 format 加工后显示。
@@ -140,7 +148,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "fpc_share")),
+        percent-noc(cell(row, "fpc_share")),
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -160,7 +168,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "smt_share")),
+        percent-noc(cell(row, "smt_share")),
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -180,7 +188,7 @@
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
       ),
       vcell(
-        percent(cell(row, "comp_share")),
+        percent-noc(cell(row, "comp_share")),
         align: right + horizon,
         inset: (bottom: 5pt + 0.2em),
         stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
@@ -239,7 +247,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "fpc_share")),
+    percent-noc(cell(row, "fpc_share")),
     align: right + horizon,
   ),
   vcell(
@@ -251,7 +259,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "smt_share")),
+    percent-noc(cell(row, "smt_share")),
     align: right + horizon,
   ),
   vcell(
@@ -263,7 +271,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "comp_share")),
+    percent-noc(cell(row, "comp_share")),
     align: right + horizon,
   ),
   vcell(

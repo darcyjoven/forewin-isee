@@ -82,8 +82,10 @@
 #let nowrap(body) = context box(width: measure(body).width, body)
 
 #let to-number(v) = {
-  if type(v) == "int" or type(v) == "float" {
+  if type(v) == int or type(v) == float {
     v
+  } else if type(v) == str {
+    float(v) // 字符串转浮点数
   } else {
     0
   }
@@ -98,6 +100,11 @@
   } else {
     text(fill: red)[#decimal(value * 100, digits: 2)%]
   }
+})
+#let percent-noc(value) = nowrap({
+  set text(size: 6pt)
+  value = to-number(value)
+  [#decimal(value * 100, digits: 2)%]
 })
 
 // ============ 表头 ============
@@ -153,51 +160,51 @@
       table.cell(stroke: none)[100%],
 
       table.cell(stroke: none)[#row.sales_allowance],
-      table.cell(stroke: none)[#percent(row.sales_allowance_mom)],
+      table.cell(stroke: none)[#percent-noc(row.sales_allowance_mom)],
 
       table.cell(stroke: none)[#row.sample_sales],
-      table.cell(stroke: none)[#percent(row.sample_sales_mom)],
+      table.cell(stroke: none)[#percent-noc(row.sample_sales_mom)],
 
       table.cell(stroke: none)[#row.material_resale],
-      table.cell(stroke: none)[#percent(row.material_resale_mom)],
+      table.cell(stroke: none)[#percent-noc(row.material_resale_mom)],
 
       table.cell(stroke: (left: 1pt + black, top: 1pt + black, right: none, bottom: none))[#row.fg_outbound_signed],
-      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent(
-        row.fg_outbound_signed_mom,
+      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent-noc(
+        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.actual_ar,
       )],
 
       table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[FPC],
       table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#row.fpc_amt],
-      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent(row.fpc_share)],
+      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent-noc(row.fpc_share)],
       table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[],
 
       table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[单层],
       table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#row.single_amt],
-      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent(row.single_share)],
+      table.cell(stroke: (left: none, top: 1pt + black, right: none, bottom: none))[#percent-noc(row.single_share)],
       table.cell(stroke: (left: none, top: 1pt + black, right: 1pt + black, bottom: none))[],
 
       table.cell(colspan: 9, stroke: none)[],
       table.cell(colspan: 2, stroke: (left: 1pt + black, top: none, right: none, bottom: none))[],
       table.cell(stroke: none)[SMT],
       table.cell(stroke: none)[#row.smt_amt],
-      table.cell(stroke: none)[#percent(row.smt_share)],
+      table.cell(stroke: none)[#percent-noc(row.smt_share)],
       table.cell(stroke: none)[],
 
       table.cell(stroke: none)[双层],
       table.cell(stroke: none)[#row.double_amt],
-      table.cell(stroke: none)[#percent(row.double_share)],
+      table.cell(stroke: none)[#percent-noc(row.double_share)],
       table.cell(stroke: (left: none, top: none, right: 1pt + black, bottom: none))[],
 
       table.cell(colspan: 9, stroke: none)[],
       table.cell(colspan: 2, stroke: (left: 1pt + black, top: none, right: none, bottom: none))[],
       table.cell(stroke: none)[COMP],
       table.cell(stroke: none)[#row.comp_amt],
-      table.cell(stroke: none)[#percent(row.comp_share)],
+      table.cell(stroke: none)[#percent-noc(row.comp_share)],
       table.cell(stroke: none)[],
 
       table.cell(stroke: none)[多层],
       table.cell(stroke: none)[#row.multi_amt],
-      table.cell(stroke: none)[#percent(row.multi_share)],
+      table.cell(stroke: none)[#percent-noc(row.multi_share)],
       table.cell(stroke: (left: none, top: none, right: 1pt + black, bottom: none))[],
 
       table.cell(colspan: 9, stroke: none)[],
@@ -206,16 +213,16 @@
         row.fpc_amt + row.smt_amt + row.comp_amt,
         digits: 2,
       )],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent(
-        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.fg_outbound_signed,
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent-noc(
+        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.actual_ar,
       )],
       table.cell(colspan: 2, stroke: (left: none, top: none, right: none, bottom: 1pt + black))[],
       table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#decimal(
         row.single_amt + row.double_amt + row.multi_amt,
         digits: 2,
       )],
-      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent(
-        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.fg_outbound_signed,
+      table.cell(stroke: (left: none, top: none, right: none, bottom: 1pt + black))[#percent-noc(
+        (row.fpc_amt + row.smt_amt + row.comp_amt) / row.actual_ar,
       )],
       table.cell(stroke: (left: none, top: none, right: 1pt + black, bottom: 1pt + black))[],
     ))
@@ -292,7 +299,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "fpc_share")),
+    percent-noc(cell(row, "fpc_share")),
     align: right + horizon,
   ),
   vcell(
@@ -306,7 +313,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "single_share")),
+    percent-noc(cell(row, "single_share")),
     align: right + horizon,
   ),
   vcell(
@@ -320,7 +327,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "smt_share")),
+    percent-noc(cell(row, "smt_share")),
     align: right + horizon,
   ),
   vcell(
@@ -334,7 +341,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "double_share")),
+    percent-noc(cell(row, "double_share")),
     align: right + horizon,
   ),
   vcell(
@@ -348,7 +355,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "comp_share")),
+    percent-noc(cell(row, "comp_share")),
     align: right + horizon,
   ),
   vcell(
@@ -362,7 +369,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "multi_share")),
+    percent-noc(cell(row, "multi_share")),
     align: right + horizon,
   ),
   vcell(

@@ -132,13 +132,11 @@
         align: right + horizon,
       ),
       vcell(
-        cell(row, "mth_unsigned"),
-        format: v => num(v),
+        "",
         align: right + horizon,
       ),
       vcell(
-        cell(row, "fx_gain_loss"),
-        format: v => num(v),
+        "",
         align: right + horizon,
       ),
       vcell(

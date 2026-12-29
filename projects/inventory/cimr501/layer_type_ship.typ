@@ -1,4 +1,4 @@
-#import "/lib.typ": company-header, financial, num, page-count, report-init, set-group, table-count, table-mark
+#import "/lib.typ": company-header, decimal, financial, num, page-count, report-init, set-group, table-count, table-mark
 
 // ============ 页面 ============
 #show: report-init
@@ -8,6 +8,31 @@
   flipped: true, // 固定横向
   margin: (top: 2cm, left: 1.2cm, right: 1.2cm, bottom: 1.2cm),
 )
+
+// 行集合：不是数组时按空数组处理
+#let rows-of(value) = if type(value) == array { value } else { () }
+
+// 禁止内部换行：按单行实际宽度固定 box 宽度
+#let nowrap(body) = context box(width: measure(body).width, body)
+
+#let to-number(v) = {
+  if type(v) == int or type(v) == float {
+    v
+  } else if type(v) == str {
+    float(v) // 字符串转浮点数
+  } else {
+    0
+  }
+}
+
+// 百分比
+#let percent(value) = nowrap({
+  set text(size: 6pt)
+  value = to-number(value)
+  [#decimal(value * 100, digits: 2)%]
+})
+
+
 
 // ============ 列宽 ============
 // 有几列写几列；单独调某列宽度只改这里对应的一项
@@ -65,7 +90,7 @@
 // 首列“名称 小计”，其余逐列写出；对齐方式由 gen_table.py 按 JSON 值类型决定
 // 不画任何竖线；横线为 1pt
 #let subtotal(rows) = {
-  rows
+  let cells = rows
     .map(row => (
       table.cell(
         [#row.period 小计],
@@ -161,8 +186,110 @@
           stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
         )
       } else { table.cell("", stroke: (top: 1pt, bottom: 1pt, left: none, right: none)) },
+
+      table.cell(
+        [#row.period 小计],
+        align: left + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [光板],
+        align: left + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#decimal(row.single_fpc + row.double_fpc + row.multi_fpc, digits: 2)],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#percent(
+          (row.single_fpc + row.double_fpc + row.multi_fpc)
+            / (
+              row.single_fpc
+                + row.double_fpc
+                + row.multi_fpc
+                + row.single_smt
+                + row.double_smt
+                + row.multi_smt
+                + row.single_comp
+                + row.double_comp
+                + row.multi_comp
+            ),
+        )],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [组装],
+        align: left + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#decimal(row.single_smt + row.double_smt + row.multi_smt, digits: 2)],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#percent(
+          (row.single_smt + row.double_smt + row.multi_smt)
+            / (
+              row.single_fpc
+                + row.double_fpc
+                + row.multi_fpc
+                + row.single_smt
+                + row.double_smt
+                + row.multi_smt
+                + row.single_comp
+                + row.double_comp
+                + row.multi_comp
+            ),
+        )],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [器件],
+        align: left + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#decimal(row.single_comp + row.double_comp + row.multi_comp, digits: 2)],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell(
+        [#percent(
+          (row.single_comp + row.double_comp + row.multi_comp)
+            / (
+              row.single_fpc
+                + row.double_fpc
+                + row.multi_fpc
+                + row.single_smt
+                + row.double_smt
+                + row.multi_smt
+                + row.single_comp
+                + row.double_comp
+                + row.multi_comp
+            ),
+        )],
+        align: right + horizon,
+        inset: (bottom: 5pt + 0.2em),
+        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),
+      ),
+      table.cell("", stroke: (top: 1pt, bottom: 1pt, left: none, right: none), colspan: 4),
     ))
     .flatten()
+  cells
 }
 
 // ============ 明细 ============

@@ -62,8 +62,10 @@
 #let nowrap(body) = context box(width: measure(body).width, body)
 
 #let to-number(v) = {
-  if type(v) == "int" or type(v) == "float" {
+  if type(v) == int or type(v) == float {
     v
+  } else if type(v) == str {
+    float(v) // 字符串转浮点数
   } else {
     0
   }
@@ -77,6 +79,10 @@
   } else {
     text(fill: red)[#decimal(value * 100, digits: 2)%]
   }
+})
+#let percent-noc(value) = nowrap({
+  value = to-number(value)
+  [#decimal(value * 100, digits: 2)%]
 })
 
 // ============ 表头 ============
@@ -117,9 +123,9 @@
           row-gutter: 0.5em,
           align: right,
           stroke: none,
-          [FPC], [#num(row.fpc_amt)], [#nowrap[#decimal(row.fpc_share * 100, digits: 2)%]],
-          [SMT], [#num(row.smt_amt)], [#nowrap[#decimal(row.smt_share * 100, digits: 2)%]],
-          [COMP], [#num(row.comp_amt)], [#nowrap[#decimal(row.comp_share * 100, digits: 2)%]],
+          [FPC#h(3em)], [#num(row.fpc_amt)], [#nowrap[#decimal(row.fpc_share * 100, digits: 2)%]],
+          [SMT#h(3em)], [#num(row.smt_amt)], [#nowrap[#decimal(row.smt_share * 100, digits: 2)%]],
+          [COMP#h(3em)], [#num(row.comp_amt)], [#nowrap[#decimal(row.comp_share * 100, digits: 2)%]],
           [], [#num(row.inbound)], [#nowrap[100.00%]],
         )
       ],
@@ -129,9 +135,9 @@
           row-gutter: 0.5em,
           align: right,
           stroke: none,
-          [单层], [#num(row.single_amt)], [#nowrap[#decimal(row.single_share * 100, digits: 2)%]],
-          [双层], [#num(row.double_amt)], [#nowrap[#decimal(row.double_share * 100, digits: 2)%]],
-          [多层], [#num(row.multi_amt)], [#nowrap[#decimal(row.multi_share * 100, digits: 2)%]],
+          [单层#h(3em)], [#num(row.single_amt)], [#nowrap[#decimal(row.single_share * 100, digits: 2)%]],
+          [双层#h(3em)], [#num(row.double_amt)], [#nowrap[#decimal(row.double_share * 100, digits: 2)%]],
+          [多层#h(3em)], [#num(row.multi_amt)], [#nowrap[#decimal(row.multi_share * 100, digits: 2)%]],
           [], [#num(row.inbound)], [#nowrap[100.00%]],
         )
       ],
@@ -165,7 +171,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "fpc_share")),
+    percent-noc(cell(row, "fpc_share")),
     align: right + horizon,
   ),
   vcell(
@@ -180,7 +186,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "single_share")),
+    percent-noc(cell(row, "single_share")),
     align: right + horizon,
   ),
   vcell(
@@ -194,7 +200,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "smt_share")),
+    percent-noc(cell(row, "smt_share")),
     align: right + horizon,
   ),
   vcell(
@@ -209,7 +215,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "double_share")),
+    percent-noc(cell(row, "double_share")),
     align: right + horizon,
   ),
   vcell(
@@ -223,7 +229,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "comp_share")),
+    percent-noc(cell(row, "comp_share")),
     align: right + horizon,
   ),
   vcell(
@@ -238,7 +244,7 @@
     align: right + horizon,
   ),
   vcell(
-    percent(cell(row, "multi_share")),
+    percent-noc(cell(row, "multi_share")),
     align: right + horizon,
   ),
   vcell(
