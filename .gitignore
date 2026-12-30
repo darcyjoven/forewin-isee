@@ -1,8 +1,6 @@
 fonts/*
 !fonts/download.sh
 
-json
-
 .agents
 .codebuddy
 
@@ -19,3 +17,6 @@ json
 
 # VSCode 的 tasks.json 需要纳入版本管理
 !.vscode/tasks.json
+
+.tmp-test
+__pycache__

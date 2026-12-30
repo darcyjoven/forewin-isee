@@ -24,8 +24,9 @@ gen_table.py —— 【table 报表模块】根据 JSON 结构生成 Typst 表�
     * 单元格垂直对齐统一为 horizon（基线对齐）：同一行内容落在同一条基线上，
       某列换成多行时其余单元格处在行的垂直中部，不会全挤在行顶、行底留空。
       需要贴顶 / 贴底时，把生成结果里的 + horizon 换成 + top / + bottom。
-    * 无小计时，数字列用 format-table 做小数点对齐（纯对齐：不加千分位、
-      不做舍入，按原值显示）；有小计时明细会包成嵌套表格，对齐会乱，故不做。
+    * 数值列（JSON 首行值为数字）在模板里统一用 num() 包裹，套用 report-init
+      里 set-num / set-round / set-group 的默认数字样式（千分位、舍入等）。
+      取值用 cell() 只拿原始值，显示交给 vcell()，两者分离，方便二次加工。
     * 生成物在运行时通过 sys.inputs（--input data=xxx.json）读取真实数据；
       data 默认值是输入 JSON 相对于项目根目录的路径，用 Typst 根相对写法
       （以 / 开头，与模板里的 /lib.typ 一致），因此与 .typ 文件放在哪里无关。
@@ -133,12 +134,23 @@ def generate(schema, default_data):
     columns = schema["columns"]
     numeric = schema["numeric"]
 
+    def emit_cell(indent, value_expr, is_num, style_lines, bold=False):
+        """生成一个 vcell(...) 单元格；数值列自动加 format: v => num(v)。"""
+        a(indent + "vcell(\n")
+        a(indent + "  " + value_expr + ",\n")
+        if is_num:
+            a(indent + "  format: v => num(v),\n")
+        if bold:
+            a(indent + "  bold: true,\n")
+        for line in style_lines:
+            a(indent + "  " + line + "\n")
+        a(indent + "),\n")
+
     # --- 导入 ---
     imports = ["company-header", "page-count", "report-init", "table-count", "table-mark"]
-    # 无小计时才做小数点对齐：有小计的明细是嵌套表格，会让对齐错乱
-    align_numbers = any(numeric) and not schema["has_subtotal"]
-    if align_numbers:
-        imports.append("format-table")
+    # 数值列会用 num() 套用默认数字样式，需要导入 num
+    if any(numeric):
+        imports.append("num")
     a('#import "/lib.typ": %s\n\n' % ", ".join(imports))
 
     # --- 页面 ---
@@ -175,26 +187,30 @@ def generate(schema, default_data):
     a("  if not row.keys().contains(key) { return none }\n")
     a("  row.at(key)\n")
     a("}\n\n")
-    a("// 单元格内容：取不到值（缺 key / null / 空串）时返回空内容\n")
+    a("// 取值：只取原始值，不做任何包装，便于二次加工（如 * 100、num() 等）。\n")
+    a("// 缺 key / null / 空串统一为 none，由下面的 vcell 负责显示为空白。\n")
     a("#let cell(row, key) = {\n")
     a("  let v = field(row, key)\n")
-    a("  if v == none or v == \"\" { [] } else { [#v] }\n")
+    a("  if v == none or v == \"\" { none } else { v }\n")
     a("}\n\n")
-    a("// 名称 + 后缀：有名称时显示“名称 小计”，没名称时只显示“小计”\n")
+    a("// 包装 table.cell：值为 none 时输出空单元格；否则把原始值交给 format 加工后显示。\n")
+    a("// format 默认 auto 直接显示；bold 为 true 时整格加粗（合计行用）。\n")
+    a("#let vcell(value, format: auto, bold: false, ..args) = {\n")
+    a("  if value == none {\n")
+    a("    table.cell([], ..args)\n")
+    a("  } else {\n")
+    a("    let shown = if format == auto { value } else { format(value) }\n")
+    a("    let body = [#shown]\n")
+    a("    table.cell(if bold { strong(body) } else { body }, ..args)\n")
+    a("  }\n")
+    a("}\n\n")
+    a("// 名称 + 后缀：返回纯字符串，同样交给 vcell 显示\n")
     a("#let cell-label(row, key, suffix) = {\n")
-    a("  let v = field(row, key)\n")
-    a("  if v == none or v == \"\" { [#suffix] } else { [#v #suffix] }\n")
+    a("  let v = cell(row, key)\n")
+    a("  if v == none { suffix } else { str(v) + \" \" + suffix }\n")
     a("}\n\n")
     a("// 行集合：不是数组时按空数组处理\n")
     a("#let rows-of(value) = if type(value) == array { value } else { () }\n\n")
-
-    # --- 小数点对齐（仅无小计时） ---
-    if align_numbers:
-        a("// ============ 数字对齐 ============\n")
-        a("#let num-align = (math: false, group: (threshold: 999))\n")
-        a("#show table: format-table(\n")
-        a("  " + ", ".join("num-align" if n else "none" for n in numeric) + ",\n")
-        a(")\n\n")
 
     # --- 表单 ---
     if schema["has_form"]:
@@ -241,15 +257,27 @@ def generate(schema, default_data):
         a("// 字段缺失或为 null 时留空（见上面的“取值容错”）\n")
         a("#let subtotal(rows) = {\n")
         a("  rows-of(rows)\n    .map(row => (\n")
-        a("      table.cell(\n        cell-label(row, %s, \"小计\"),\n" % tq(first))
-        a("        align: left + horizon,\n")
-        a("        inset: (bottom: 5pt + 0.2em),\n")
-        a("        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),\n      ),\n")
+        emit_cell(
+            "      ",
+            "cell-label(row, %s, \"小计\")" % tq(first),
+            False,
+            [
+                "align: left + horizon,",
+                "inset: (bottom: 5pt + 0.2em),",
+                "stroke: (top: 1pt, bottom: 1pt, left: none, right: none),",
+            ],
+        )
         for col, is_num in zip(columns[1:], numeric[1:]):
-            a("      table.cell(\n        cell(row, %s),\n" % tq(col))
-            a("        align: %s + horizon,\n" % ("right" if is_num else "left"))
-            a("        inset: (bottom: 5pt + 0.2em),\n")
-            a("        stroke: (top: 1pt, bottom: 1pt, left: none, right: none),\n      ),\n")
+            emit_cell(
+                "      ",
+                "cell(row, %s)" % tq(col),
+                is_num,
+                [
+                    "align: %s + horizon," % ("right" if is_num else "left"),
+                    "inset: (bottom: 5pt + 0.2em),",
+                    "stroke: (top: 1pt, bottom: 1pt, left: none, right: none),",
+                ],
+            )
         a("    ))\n    .flatten()\n}\n\n")
 
     # --- 合计 ---
@@ -260,19 +288,40 @@ def generate(schema, default_data):
         a("// 字段缺失或为 null 时留空（见上面的“取值容错”）\n")
         a("#let total(rows) = {\n")
         a("  rows-of(rows)\n    .map(row => (\n")
-        a("      table.cell(strong(cell-label(row, %s, \"合计\")), align: left + horizon, stroke: (\n" % tq(first))
-        a("        top: 1pt,\n        bottom: 1pt,\n        left: none,\n        right: none,\n      )),\n")
+        emit_cell(
+            "      ",
+            "cell-label(row, %s, \"合计\")" % tq(first),
+            False,
+            [
+                "align: left + horizon,",
+                "stroke: (top: 1pt, bottom: 1pt, left: none, right: none),",
+            ],
+            bold=True,
+        )
         for col, is_num in zip(columns[1:], numeric[1:]):
-            a("      table.cell(cell(row, %s), align: %s + horizon, stroke: (top: 1pt, bottom: 1pt, left: none, right: none)),\n" % (tq(col), "right" if is_num else "left"))
+            emit_cell(
+                "      ",
+                "cell(row, %s)" % tq(col),
+                is_num,
+                [
+                    "align: %s + horizon," % ("right" if is_num else "left"),
+                    "stroke: (top: 1pt, bottom: 1pt, left: none, right: none),",
+                ],
+            )
         a("    ))\n    .flatten()\n}\n\n")
 
     # --- 明细 ---
     if schema["has_detail"]:
         a("// ============ 明细 ============\n")
-        a("// 单行明细：逐列写出，单独改某列样式直接改对应行\n")
+        a("// 单行明细：和小计一样逐列写成多行 cell 块，单独改某列样式直接改对应块\n")
         a("#let detail-row(row) = (\n")
         for col, is_num in zip(columns, numeric):
-            a("  table.cell(cell(row, %s), align: %s + horizon),\n" % (tq(col), "right" if is_num else "left"))
+            emit_cell(
+                "  ",
+                "cell(row, %s)" % tq(col),
+                is_num,
+                ["align: %s + horizon," % ("right" if is_num else "left")],
+            )
         a(")\n\n")
         if schema["has_subtotal"]:
             a("""// 按组输出：data 行之后紧跟该组小计

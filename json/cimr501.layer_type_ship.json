@@ -212,18 +212,6 @@
                         "resale": 0,
                         "mold": 0,
                         "actual_ar": 0
-                    },
-                    {
-                        "period": "2025",
-                        "single_fpc": "光板",
-                        "single_smt": 54406.53,
-                        "single_comp": "10%",
-                        "double_fpc":"组装",
-                        "double_smt": 54406.53,
-                        "double_comp": "10%",
-                        "multi_fpc": "器件",
-                        "multi_smt": 54406.53,
-                        "multi_comp": "12%"
                     }
                 ]
             },
@@ -438,18 +426,6 @@
                         "resale": 0,
                         "mold": 0,
                         "actual_ar": 0
-                    },
-                    {
-                        "period": "2026",
-                        "single_fpc": "光板",
-                        "single_smt": 54406.53,
-                        "single_comp": "10%",
-                        "double_fpc": "组装",
-                        "double_smt": 54406.53,
-                        "double_comp": "10%",
-                        "multi_fpc": "器件",
-                        "multi_smt": 54406.53,
-                        "multi_comp": "12%"
                     }
                 ]
             }

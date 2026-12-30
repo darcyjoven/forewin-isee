@@ -78,11 +78,9 @@
   if v == "" or v == none { return none }
   let t = val(data, "barcode-type", default: "code128")
   let opts = (show-hrt: false)
-  if t == "code128" { code128(v, options: opts) }
-  else if t == "code39" { code39(v, options: opts) }
-  else if t == "ean" { ean(v, options: opts) }
-  else if t == "qrcode" { qrcode(v, options: opts) }
-  else { barcode(v, t, options: opts) }
+  if t == "code128" { code128(v, options: opts) } else if t == "code39" { code39(v, options: opts) } else if (
+    t == "ean"
+  ) { ean(v, options: opts) } else if t == "qrcode" { qrcode(v, options: opts) } else { barcode(v, t, options: opts) }
 }
 
 // 把条码等比缩放(contain)进固定框，短码不会超高、长码不会超宽，始终留在边框内
@@ -119,8 +117,7 @@
       #grid(
         columns: (1fr, auto),
         align: (left, right),
-        [#text(size: 9pt, weight: "bold")[#company-name]],
-        [#text(size: 8pt)[#type-name]],
+        [#text(size: 9pt, weight: "bold")[#company-name]], [#text(size: 8pt)[#type-name]],
       )
       #line(length: 100%, stroke: 0.5pt + black)
       // 品名
